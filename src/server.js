@@ -76,6 +76,10 @@ app.listen(config.port, () => {
   logger.info({ port: config.port, env: config.nodeEnv }, 'TextFromTrack Roon Companion started');
   logger.info(`Open http://localhost:${config.port}`);
 
+  // Ask the TextFromTrack platform for its lyrics servers (TFT-LYRICS-API) now, so the first
+  // lookups already use it. Needs a TFT token; without one this is a no-op.
+  require('./lyrics/tftLyricsServers').refreshIfDue();
+
   // Advertise on the LAN via mDNS so Electron instances on other machines can
   // discover this backend and offer to connect to it instead of starting their own.
   try {

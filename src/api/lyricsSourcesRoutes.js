@@ -13,12 +13,14 @@ const lrclibClient = require('../lyrics/lrclibClient');
 const router = Router();
 
 function sourcesResponse() {
-  return { success: true, ...lrclibClient.getServers() };
+  // describeServers, never getServers: the managed URLs carry TFT-LYRICS-API's access key.
+  return { success: true, ...lrclibClient.describeServers() };
 }
 
 /**
  * GET /api/lyrics-sources
- * Returns { urls, source: 'user_settings'|'env'|'default' }.
+ * Returns { urls, source: 'user_settings'|'env'|'default', managed: [{ name, label }] }.
+ * `urls` is the user's own list; `managed` the servers the TextFromTrack platform adds, host only.
  */
 router.get('/', (req, res) => {
   res.json(sourcesResponse());
@@ -42,7 +44,7 @@ router.post('/', (req, res) => {
   }
   userSettings.set({ lrclib_urls: cleaned });
   lrclibClient.clearCooldowns();
-  logger.info({ urls: cleaned }, 'LRCLIB servers updated');
+  logger.info({ servers: cleaned.map(lrclibClient.serverLabel) }, 'LRCLIB servers updated');
   res.json(sourcesResponse());
 });
 

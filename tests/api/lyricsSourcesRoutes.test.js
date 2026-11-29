@@ -43,7 +43,7 @@ function post(suffix, body) {
 describe('/api/lyrics-sources', () => {
   test('lrclib.net alone by default', async () => {
     const data = await (await fetch(base)).json();
-    assert.deepEqual(data, { success: true, urls: ['https://lrclib.net'], source: 'default' });
+    assert.deepEqual(data, { success: true, urls: ['https://lrclib.net'], source: 'default', managed: [] });
   });
 
   test('a list is stored normalized, in order, and read back', async () => {
@@ -65,7 +65,7 @@ describe('/api/lyrics-sources', () => {
 
   test('an empty list goes back to the default', async () => {
     const data = await (await post('', { urls: [] })).json();
-    assert.deepEqual(data, { success: true, urls: ['https://lrclib.net'], source: 'default' });
+    assert.deepEqual(data, { success: true, urls: ['https://lrclib.net'], source: 'default', managed: [] });
   });
 
   test('test: the probe result of that server', async () => {

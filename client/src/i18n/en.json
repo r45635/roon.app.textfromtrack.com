@@ -470,6 +470,7 @@
     "reset": "Back to the default (lrclib.net)",
     "no_lrclib_warning": "lrclib.net is not in the list: songs added to LRCLIB after your mirror's copy won't be found.",
     "from_env": "This list comes from the LRCLIB_URLS setting of the server. A list saved here replaces it.",
+    "managed": "{{name}} ({{label}}) comes from your TextFromTrack account: it is asked after your own servers, before lrclib.net.",
     "privacy": "Each server asked receives the track's title, artist, album and length — nothing else.",
     "mirror_help": "Anyone can run a mirror: the LRCLIB server is open source and its database is published as a download.",
     "mirror_link": "LRCLIB server on GitHub"

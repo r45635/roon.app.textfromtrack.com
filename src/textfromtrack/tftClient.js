@@ -288,8 +288,19 @@ async function deleteWebhook(id) {
   return body;
 }
 
+/**
+ * GET /lyrics-servers — lyrics servers the platform hands this token (TFT-LYRICS-API).
+ * The URLs carry an access key: callers keep them in memory and never log them.
+ * @returns {Promise<{status: number, body: {servers: {name: string, url: string}[], refresh_after_s: number}}>}
+ */
+async function getLyricsServers() {
+  const { status, body } = await apiFetch('/lyrics-servers');
+  return { status, body };
+}
+
 module.exports = {
   getEffectiveToken,
+  getLyricsServers,
   getMe,
   submitTranscription,
   getTranscription,

@@ -11,6 +11,11 @@ Deux choses le font fonctionner quand lrclib.net est lent ou en panne :
    un serveur chez vous. Les morceaux jamais écoutés sont trouvés aussi, sans lrclib.net, et les
    recherches restent sur votre réseau.
 
+Avec un **jeton TextFromTrack** (le même que pour la transcription par IA), le compagnon interroge
+aussi **TFT-LYRICS-API**, la copie de la base LRCLIB tenue par TextFromTrack et mise à jour chaque
+jour : après vos propres serveurs, avant lrclib.net. Rien à régler — il apparaît dans Réglages →
+Sources de paroles sous `lyrics.textfromtrack.com/…`, et sans jeton il n'est simplement pas utilisé.
+
 Et une fois lancé, le compagnon est lui-même un serveur de paroles pour le reste de votre réseau :
 il répond au `GET /api/get` de LRCLIB, donc tout ce qui parle LRCLIB — un
 [TFT Panel](https://r45635.github.io/tft-panel/), un autre lecteur, un script — peut viser
@@ -301,6 +306,10 @@ l'adresse répond depuis votre ordinateur, le conteneur ne la joint pas. Lancez-
 `network_mode: host`, comme dans le [docker-compose.yml](../docker-compose.yml) du compagnon.
 
 ### Comment le compagnon utilise la liste
+
+L'ordre : vos serveurs dans l'ordre de la liste, puis TFT-LYRICS-API (avec un jeton TextFromTrack),
+puis lrclib.net. L'adresse de TFT-LYRICS-API vient de votre compte TextFromTrack chaque jour ; elle
+n'est pas dans la liste que vous modifiez et n'est jamais écrite dans un journal.
 
 - Les serveurs sont interrogés **dans l'ordre** ; le premier qui a le morceau répond.
 - **Absent du miroir** → le serveur suivant est interrogé. Un export est une photo à une date : les

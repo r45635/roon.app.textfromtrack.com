@@ -9,6 +9,8 @@ export default function LyricsSources() {
   const [collapsed, toggleCollapsed] = useCollapsed('lyrics-sources', true);
   const [urls, setUrls] = useState([]);
   const [source, setSource] = useState(null); // 'user_settings' | 'env' | 'default'
+  // Servers the TextFromTrack platform adds (TFT-LYRICS-API): name and host only, not editable.
+  const [managed, setManaged] = useState([]);
   const [newUrl, setNewUrl] = useState('');
   const [tests, setTests] = useState({}); // url -> 'testing' | { ok, ms, error }
   const [status, setStatus] = useState(null); // 'saving' | 'saved' | 'error' | null
@@ -17,6 +19,7 @@ export default function LyricsSources() {
   function apply(data) {
     setUrls(data.urls || []);
     setSource(data.source || null);
+    setManaged(Array.isArray(data.managed) ? data.managed : []);
   }
 
   useEffect(() => {
@@ -161,6 +164,9 @@ export default function LyricsSources() {
               <p className="muted small">{t('lyrics_sources.no_lrclib_warning')}</p>
             )}
             {source === 'env' && <p className="muted small">{t('lyrics_sources.from_env')}</p>}
+            {managed.map(m => (
+              <p key={m.label} className="muted small">{t('lyrics_sources.managed', { name: m.name, label: m.label })}</p>
+            ))}
             <p className="muted small">{t('lyrics_sources.privacy')}</p>
             <p className="muted small">
               {t('lyrics_sources.mirror_help')}{' '}

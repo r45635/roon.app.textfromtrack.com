@@ -11,6 +11,7 @@ const https = require('https');
 const config = require('../config');
 const userSettings = require('../settings/userSettings');
 const logger = require('../utils/logger');
+const tftLyricsServers = require('./tftLyricsServers');
 
 const DEFAULT_URLS = ['https://lrclib.net'];
 const MAX_SERVERS = 5;
@@ -78,13 +79,8 @@ function _usable(list, origin) {
   return [...new Set(urls)].slice(0, MAX_SERVERS);
 }
 
-/**
- * The servers to ask, in order, and where the list comes from. The app setting wins over the
- * LRCLIB_URLS env var, which wins over lrclib.net alone. Read on every request, so a change in
- * the UI applies at once.
- * @returns {{ urls: string[], source: 'user_settings'|'env'|'default' }}
- */
-function getServers() {
+/** The user's own list and where it comes from: app setting > LRCLIB_URLS env > lrclib.net. */
+function _ownServers() {
   const stored = userSettings.get().lrclib_urls;
   if (Array.isArray(stored) && stored.length) {
     const urls = _usable(stored, 'user_settings');
@@ -95,10 +91,41 @@ function getServers() {
   return { urls: DEFAULT_URLS, source: 'default' };
 }
 
-/** "192.168.2.57:3300", "lrclib.net", "example.com/lrclib": how a server is named in messages. */
+const _isLrclibNet = u => new URL(u).hostname === 'lrclib.net';
+
+/**
+ * The servers to ask, in order. The user's own list, with the servers the TextFromTrack platform
+ * hands out (TFT-LYRICS-API, needs a TFT token) inserted just before lrclib.net, or at the end:
+ * a home mirror first, then TFT-LYRICS-API, then lrclib.net. Read on every request, so a change in
+ * the UI or a refreshed key applies at once. INTERNAL: the managed URLs carry an access key, so
+ * never send this to the UI or a log (describeServers() is the safe view).
+ * @returns {{ urls: string[], source: 'user_settings'|'env'|'default' }}
+ */
+function getServers() {
+  const own = _ownServers();
+  const managed = tftLyricsServers.getUrls().filter(u => !own.urls.includes(u));
+  if (!managed.length) return own;
+  const at = own.urls.findIndex(_isLrclibNet);
+  const urls = at === -1 ? [...own.urls, ...managed] : [...own.urls.slice(0, at), ...managed, ...own.urls.slice(at)];
+  return { urls, source: own.source };
+}
+
+/**
+ * What the UI may show: the user's own list (theirs to edit) and, apart, the managed servers by
+ * name and host only.
+ * @returns {{ urls: string[], source: string, managed: { name: string, label: string }[] }}
+ */
+function describeServers() {
+  return { ..._ownServers(), managed: tftLyricsServers.describe() };
+}
+
+/**
+ * "192.168.2.57:3300", "lrclib.net", "lyrics.textfromtrack.com/…": how a server is named in
+ * messages and logs. A path is never shown: TFT-LYRICS-API's path is its access key.
+ */
 function serverLabel(base) {
   const url = new URL(base);
-  return `${url.host}${url.pathname === '/' ? '' : url.pathname}`;
+  return `${url.host}${url.pathname === '/' || url.pathname === '' ? '' : '/…'}`;
 }
 
 function _timeoutFor(base) {
@@ -211,6 +238,11 @@ async function lrclibGet(urlPath) {
       logger.debug({ server: serverLabel(base), path }, 'LRCLIB server has no such record, asking the next one');
       continue;
     }
+    // TFT-LYRICS-API answers a plain-text 404 to a wrong key: after a rotation, ask the platform
+    // for the new URL instead of failing with the old one for a day.
+    if (tftLyricsServers.isManaged(base) && result.body === null && [401, 403, 404].includes(result.status)) {
+      tftLyricsServers.refreshSoon();
+    }
     const message = result.body === null && result.status < 300
       ? `LRCLIB HTTP ${result.status}: not an LRCLIB answer`
       : _httpError(result);
@@ -282,6 +314,6 @@ async function getById(id) {
 
 module.exports = {
   lrclibGet, getTrack, search, getById, USER_AGENT,
-  getServers, normalizeServerUrl, normalizeServerList, serverLabel, probe, clearCooldowns,
+  getServers, describeServers, normalizeServerUrl, normalizeServerList, serverLabel, probe, clearCooldowns,
   DEFAULT_URLS, MAX_SERVERS,
 };

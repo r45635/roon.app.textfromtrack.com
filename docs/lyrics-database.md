@@ -11,6 +11,11 @@ things keep it working when lrclib.net is slow or down:
    home. Songs you've never played are found too, without lrclib.net, and the lookups stay on your
    network.
 
+With a **TextFromTrack token** (the same one used for AI transcription), the companion also asks
+**TFT-LYRICS-API**, TextFromTrack's own copy of the LRCLIB database, kept up to date daily: after
+your own servers, before lrclib.net. Nothing to set up — it shows under Settings → Lyrics Sources as
+`lyrics.textfromtrack.com/…`, and without a token it is simply not used.
+
 And once it runs, the companion is itself a lyrics server for the rest of your network: it answers
 LRCLIB's own `GET /api/get`, so anything that speaks LRCLIB — a [TFT Panel](https://r45635.github.io/tft-panel/),
 another player, a script — can point at `http://<this-machine>:3888` instead of lrclib.net and
@@ -295,6 +300,10 @@ computer, the container can't reach that address. Run it with `network_mode: hos
 companion's [docker-compose.yml](../docker-compose.yml).
 
 ### How the companion uses the list
+
+The order is: your servers as listed, then TFT-LYRICS-API (with a TextFromTrack token), then
+lrclib.net. TFT-LYRICS-API's address comes from your TextFromTrack account each day; it is not in
+the list you edit and is never written to a log.
 
 - Servers are asked **in order**; the first one that has the song answers.
 - **Not on the mirror** → the next server is asked. A dump is a snapshot, so songs added to LRCLIB

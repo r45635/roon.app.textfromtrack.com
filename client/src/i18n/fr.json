@@ -470,6 +470,7 @@
     "reset": "Revenir au réglage par défaut (lrclib.net)",
     "no_lrclib_warning": "lrclib.net n'est pas dans la liste : les chansons ajoutées à LRCLIB après la copie de votre miroir ne seront pas trouvées.",
     "from_env": "Cette liste vient du réglage LRCLIB_URLS du serveur. Une liste enregistrée ici la remplace.",
+    "managed": "{{name}} ({{label}}) vient de votre compte TextFromTrack : il est interrogé après vos propres serveurs, avant lrclib.net.",
     "privacy": "Chaque serveur interrogé reçoit le titre, l'artiste, l'album et la durée du morceau — rien d'autre.",
     "mirror_help": "Tout le monde peut héberger un miroir : le serveur LRCLIB est open source et sa base est publiée en téléchargement.",
     "mirror_link": "Serveur LRCLIB sur GitHub"
