@@ -46,6 +46,10 @@ n'en a pas, essayez **Versions**.
   remplir toute la bibliothèque depuis LRCLIB, synchroniser vous-même — voir le [guide de la bibliothèque](guide/library.fr.md).
 - **Paroles IA — bientôt** : [TextFromTrack](https://app.textfromtrack.com) écrira des paroles synchronisées pour
   les titres que personne n'a transcrits. Le service est encore en développement.
+- **Jeton TextFromTrack** (`TFT_TOKEN`, ou Réglages → Clé API TextFromTrack) : le compagnon interroge
+  aussi TFT-LYRICS-API, la copie de la base LRCLIB tenue par TextFromTrack, après vos propres serveurs
+  et avant lrclib.net. TextFromTrack est en bêta privée : les nouveaux comptes ne peuvent pas encore
+  obtenir de jeton.
 - **Jeton d'accès** (`ACCESS_TOKEN`) : l'exiger des autres appareils du réseau.
 - **Vous ne l'installez que pour un écran qui joint Roon lui-même ?** Lancez-le avec
   `ROON_ENABLED=false` : il devient un serveur de paroles et rien d'autre — aucun appairage, rien à

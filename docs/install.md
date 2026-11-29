@@ -24,8 +24,8 @@ All builds are published automatically from the [GitHub Releases page](https://g
 
 | Platform | Format | Notes |
 |---|---|---|
-| **macOS** | `.dmg` / `.zip` | macOS 11 Big Sur or later · Apple Silicon (`-arm64.dmg`) or Intel (`.dmg`) |
-| **Windows** | `.exe` installer / portable `.zip` | Windows 10 or later · x64 |
+| **macOS** | `.dmg` / `.zip` | macOS 13 Ventura or later · Apple Silicon (`-arm64.dmg`) or Intel (`.dmg`) |
+| **Windows** | `.exe` installer / portable `.exe` | Windows 10 or later · x64 |
 | **Linux** | `.AppImage` / `.deb` | x86_64 · Debian/Ubuntu |
 
 👉 [**Download the latest release**](https://github.com/r45635/roon.app.textfromtrack.com/releases/latest)
@@ -38,11 +38,11 @@ All builds are published automatically from the [GitHub Releases page](https://g
 
 | Requirement | Details |
 |---|---|
-| 🎵 **Roon Core** | A running Roon Core on your network (Nucleus, ROCK, or any Roon-supported device). The companion runs on the same machine or any computer on the same local network. |
-| 🖥️ **Operating System** | macOS 11 Big Sur or later · Windows 10 (1903) or later · Ubuntu 20.04 / Debian 11 or later. The Electron app bundles its own Node.js runtime — no separate install needed. |
-| 📂 **Music Library Access** | Local or network-mounted access to the same music files Roon serves. The app reads and writes FLAC/MP3/M4A tags directly on disk. |
+| 🎵 **Roon Core** | A running Roon Core on your network (Nucleus, ROCK, or any Roon-supported device). The companion runs on the same machine or any computer on the same local network. Not needed for a [lyrics server only](#lyrics-server-only-no-roon-pairing). |
+| 🖥️ **Operating System** | macOS 13 Ventura or later · Windows 10 (1903) or later · Ubuntu 20.04 / Debian 11 or later. The Electron app bundles its own Node.js runtime — no separate install needed. |
+| 📂 **Music files** *(optional)* | Only to use your own lyrics and save new ones: local or network-mounted access to the music files Roon serves. Lyrics are written into MP3/FLAC tags, or as a `.lrc` beside other formats. Without it you still get live synced lyrics. |
 
-> **Node.js not required for the desktop app.** Node.js ≥ 20 is only needed if you choose the [self-hosted / server install](#self-hosted-install-vps--nas--server).
+> **Node.js not required for the desktop app.** Node.js ≥ 22 is only needed if you choose the [self-hosted / server install](#self-hosted-install-vps--nas--server).
 
 ---
 
@@ -67,7 +67,7 @@ All builds are published automatically from the [GitHub Releases page](https://g
 
 ### Windows
 
-1. **Run the installer** — Double-click `TextFromTrack Companion Setup X.X.X.exe`. The NSIS wizard runs silently and installs the app to `%LOCALAPPDATA%\Programs\TextFromTrack Companion`.
+1. **Run the installer** — Double-click `TextFromTrack Companion Setup X.X.X.exe`. The installer wizard lets you choose the folder (default `%LOCALAPPDATA%\Programs\TextFromTrack Companion`). The portable `.exe` runs without installing.
 2. **Allow SmartScreen (first run)** — Windows may show a SmartScreen warning for unsigned software. Click **More info** → **Run anyway**.
 3. **Find it in the system tray** — The app starts after install and adds an icon to the Windows system tray (bottom-right, near the clock). Right-click it for the menu.
 
@@ -90,12 +90,12 @@ The app runs in the background and adds a tray icon to your desktop environment.
 #### .deb (Debian/Ubuntu)
 
 ```bash
-sudo dpkg -i textfromtrack-companion_*.deb
+sudo dpkg -i roon-companion-textfromtrack_*.deb
 # Fix missing deps if any:
 sudo apt-get install -f
 ```
 
-Then find **TextFromTrack Companion** in your application launcher, or run `textfromtrack-companion` from a terminal.
+Then find **TextFromTrack Companion** in your application launcher, or run `roon-companion-textfromtrack` from a terminal.
 
 ---
 
@@ -105,8 +105,8 @@ The app starts silently in the tray. Here's how to complete the setup:
 
 1. **Click "Open UI" in the tray menu** — Click the tray icon → **Open UI**. Your default browser opens to `http://localhost:3888`.
 2. **Authorize with Roon** — In the **Roon** section of the app, you'll see a "Waiting for authorization" status. On your Roon Core, go to *Settings → Extensions* and enable **TextFromTrack Roon Companion**.
-3. **Add your music library** — In *Settings → Music Library*, add the root path(s) where your music files live on this machine. Click **Scan Library**.
-4. **(Optional) Add a TextFromTrack API key** — In *Settings → TextFromTrack API*, paste your API token. It gives the companion TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, asked after your own mirrors and before lrclib.net; AI transcription for tracks with no lyrics is coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet.
+3. **(Optional) Add your music folder** — In *Settings → **Library Settings***, add the folder(s) where your music files live on this machine, then click **Save & Rescan**. Without one you still get live synced lyrics.
+4. **(Optional) Add a TextFromTrack API key** — In *Settings → **TextFromTrack API Key***, paste your API token. It gives the companion TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, asked after your own mirrors and before lrclib.net; AI transcription for tracks with no lyrics is coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet.
 
 > ✅ **Start at Login** is on for a fresh install (since v0.7.1) and lives in the tray menu. Leave it
 > on if a screen takes its lyrics from this app: quitting the app, or a laptop that sleeps, silences
@@ -134,11 +134,11 @@ curl -O https://raw.githubusercontent.com/r45635/roon.app.textfromtrack.com/main
 
 Or download it directly from the [GitHub repository](https://github.com/r45635/roon.app.textfromtrack.com).
 
-**2. Set your music folder**
+**2. (Optional) Set your music folder and token**
 
-Open `docker-compose.yml` and set:
-- `TFT_TOKEN` is optional: with it, the companion also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net); AI lyrics are coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet. Without one, leave it empty.
-- The music volume path (left side of `- /path/to/your/music:/music:ro`) — the directory where your FLAC/MP3 files live on the host
+The file works as is. In `docker-compose.yml` you can also:
+- Set `TFT_TOKEN`: with it, the companion also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net); AI lyrics are coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet. Without one, leave it empty.
+- Mount your music: uncomment `- /path/to/your/music:/music:rw` (left side = the folder on the host) **and** `MUSIC_ROOTS: /music`. `:ro` reads your lyrics but cannot save new ones.
 
 **3. Start**
 
@@ -180,7 +180,8 @@ ROON_ENABLED: "false"
 
 It then never pairs with Roon and never asks to be enabled in **Settings → Extensions**. Everything
 else stays: the lyrics lookups, the `.lrc` cache, your mirror, the web page and the network
-announcement, so your panels find it by themselves. `/api/roon/*` answers `503 ROON_DISABLED`.
+announcement, so your panels find it by themselves (since v0.8.1 it withdraws that announcement when
+it stops, so a restart leaves no stale entry on the network). `/api/roon/*` answers `503 ROON_DISABLED`.
 Since v0.7.1 the announcement also carries the version and `api=get`: a panel that reads it asks
 `/api/get` — your files, your corrections, your timing offset — instead of the bare LRCLIB lookup.
 
@@ -207,6 +208,10 @@ The container must reach the mirror's address: **Test** in Lyrics Sources checks
 Setting up the mirror itself (download, Docker compose with a read-only proxy, updates,
 troubleshooting): [your own LRCLIB mirror](lyrics-database.md#2-your-own-lrclib-mirror).
 
+### Every option
+
+All environment variables, with their defaults: [Environment variables](DEVELOPMENT.md#environment-variables).
+
 ### Updating to a new version
 
 ```bash
@@ -232,7 +237,7 @@ docker compose down
 
 Run the companion as a headless Node.js service — ideal for always-on machines, NAS, Raspberry Pi, or a VPS.
 
-> Requires **Node.js ≥ 20** and **git**. The UI is still accessible in any browser at `http://<host>:3888`.
+> Requires **Node.js ≥ 22** and **git**. The UI is still accessible in any browser at `http://<host>:3888`.
 
 ### Recommended: PM2 (process manager)
 
@@ -249,7 +254,7 @@ cd client && npm ci && npm run build && cd ..
 
 # 3. Configure
 cp .env.example .env
-# Edit .env: set MUSIC_ROOTS, PORT, etc.
+# Edit .env: MUSIC_ROOTS, PORT, … (every option: docs/DEVELOPMENT.md#environment-variables)
 
 # 4. Start with PM2
 npm install -g pm2
@@ -258,17 +263,15 @@ pm2 save
 pm2 startup     # follow instructions to enable boot
 ```
 
-### Alternative: quick start (no PM2)
+### Alternative: without PM2
+
+After steps 1–3 above:
 
 ```bash
-# Requires npm ≥ 9 and Node.js ≥ 20
-npm install -g github:r45635/roon.app.textfromtrack.com
+npm start
 
-# Start
-roon-companion
-
-# Or with custom port
-PORT=4000 roon-companion
+# Or on another port
+PORT=4000 npm start
 ```
 
 ### Updating (VPS)
@@ -279,7 +282,7 @@ cd roon.app.textfromtrack.com
 
 git pull
 npm ci
-cd client && npm run build && cd ..
+cd client && npm ci && npm run build && cd ..
 
 pm2 restart tft-companion
 ```
@@ -317,7 +320,9 @@ tft.yourdomain.com {
 
 Caddy auto-provisions TLS via Let's Encrypt — run `caddy run`.
 
-> ⚠️ If you expose the companion over the internet, protect it with a firewall or HTTP Basic Auth. The app has no built-in authentication and is designed for trusted local-network use.
+Behind a proxy with your own domain, set `ALLOWED_HOSTS=tft.yourdomain.com`, or the companion answers `403` (see the [FAQ](#faq)).
+
+> ⚠️ The companion is designed for a trusted local network. If you expose it beyond, set `ACCESS_TOKEN` (open `https://<host>/?access_token=<token>` once on each device; it is remembered) and keep a firewall or HTTP Basic Auth in front.
 
 ---
 
@@ -361,24 +366,26 @@ The app only answers to `localhost`, IP addresses and LAN names (`*.local`, `*.l
 
 **My music files aren't found after scanning**
 
-Check that the path in *Settings → Music Library* points to the **exact location on this machine**. If Roon sees files over SMB but the companion runs on a different machine, add a Path Mapping in settings (e.g. `smb://NAS/Music` → `/Volumes/Music`).
+Check that the folder in *Settings → Library Settings* is the **location as this machine sees it** (e.g. `/Volumes/Music` for a share Roon reads as `smb://NAS/Music`). Files are matched by their tags (title, artist, album) and duration, not by Roon's path, so the two paths may differ.
 
 ---
 
 **Port 3888 is already in use**
 
-For the Electron app, edit the `.env` file in the app's user-data folder and set `PORT=xxxx`. For the self-hosted install, set `PORT=xxxx` in your `.env` before starting the server.
+Desktop app: start it with `PORT=xxxx` in its environment, e.g. on macOS `PORT=4000 "/Applications/TextFromTrack Companion.app/Contents/MacOS/TextFromTrack Companion"` (a `.env` file does not change the desktop app's port). Self-hosted: set `PORT=xxxx` in your `.env`. Docker: change `PORT` in `docker-compose.yml`.
 
 ---
 
 **Where are settings and logs stored?**
 
 Desktop app user-data:
-- **macOS**: `~/Library/Application Support/roon-companion-textfromtrack/` (server log: `server.log`)
+- **macOS**: `~/Library/Application Support/roon-companion-textfromtrack/`
 - **Windows**: `%APPDATA%\roon-companion-textfromtrack\`
 - **Linux**: `~/.config/roon-companion-textfromtrack/`
 
+The server log is `server.log` in that folder (tray menu → **Show Log File…**).
+
 ---
 
-© 2024 TextFromTrack · Open source under the [MIT license](../LICENSE)  
+© 2025–2026 Vincent Cruvellier · Open source under the [MIT license](../LICENSE)  
 [Documentation](README.md) · [GitHub](https://github.com/r45635/roon.app.textfromtrack.com) · [Releases](https://github.com/r45635/roon.app.textfromtrack.com/releases) · [Report Issue](https://github.com/r45635/roon.app.textfromtrack.com/issues)

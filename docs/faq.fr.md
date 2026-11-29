@@ -91,12 +91,15 @@ correction la prochaine fois qu'il demande ce morceau.
 
 **Qu'est-ce qui sort de mon réseau ?**
 Pour trouver les paroles, le titre, l'artiste, l'album et la durée d'un morceau partent vers
-LRCLIB (lrclib.net, ou les serveurs listés dans Réglages → Sources de paroles), pour le morceau en cours et les trois suivants de la file. Toutes les quelques heures, l'app demande à GitHub si une nouvelle version existe
+LRCLIB (lrclib.net, ou les serveurs listés dans Réglages → Sources de paroles), pour le morceau en cours et les trois suivants de la file. Avec un jeton TextFromTrack, les mêmes
+informations partent aussi vers TFT-LYRICS-API, et l'app demande à votre compte TextFromTrack l'adresse
+de ce serveur (chaque jour) et l'état du compte. Toutes les quelques heures, l'app demande à GitHub si une nouvelle version existe
 (`UPDATE_CHECK=false` le désactive). Rien d'autre. Les autres appareils du réseau peuvent devoir
 fournir un jeton (`ACCESS_TOKEN`).
 
 **Docker sur un Mac ou un PC Windows ?**
-Docker Desktop ne peut pas utiliser le réseau de l'hôte, donc Roon ne trouve pas le conteneur :
+Docker Desktop fait tourner les conteneurs dans une machine virtuelle, donc la découverte de Roon ne
+les atteint pas :
 utilisez le bloc `ports` du [docker-compose.yml](../docker-compose.yml) et renseignez
 `ROON_CORE_HOST` avec l'IP de votre Core.
 

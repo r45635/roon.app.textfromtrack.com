@@ -157,7 +157,7 @@ Point the companion at your music folder and it does more:
 ## Good to know
 
 - **Requirements:** a Roon 2.x Core, and the companion on the same network (or `ROON_CORE_HOST`
-  pointing at the Core).
+  pointing at the Core). None as a lyrics server for screens (`ROON_ENABLED=false`).
 - **Lyrics coverage:** LRCLIB is community-built — most popular songs are there, rare ones may not be.
 - **lrclib.net overloaded?** Settings → **Lyrics Sources** takes an ordered list of LRCLIB servers:
   put a mirror you run (its server is open source, its database a public download) before

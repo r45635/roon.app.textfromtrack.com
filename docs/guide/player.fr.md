@@ -98,7 +98,7 @@ redémarrage du compagnon. La page se termine par la version du compagnon et son
 | *macOS bloque la connexion* | Réglages Système → Confidentialité et sécurité → Réseau local → autorisez l'app. |
 | *Serveur injoignable* | Le compagnon lui-même ne tourne pas (app quittée, conteneur arrêté). |
 | *Aucune parole trouvée* | LRCLIB n'a rien pour ce titre — essayez **Versions** avec un titre simplifié. |
-| *Texte seul, non synchronisé* | LRCLIB n'a des paroles synchronisées que pour un autre enregistrement (un live, une autre durée), ou seulement des copies dont les lettres accentuées ont été perdues (« j'? prouve »). Le texte propre du bon enregistrement est affiché plutôt que des paroles qui décalent ou se lisent mal ; **Versions** permet toujours de choisir une version synchronisée (les copies abîmées y sont marquées *Texte abîmé*). |
+| *Non synchronisées* | LRCLIB n'a des paroles synchronisées que pour un autre enregistrement (un live, une autre durée), ou seulement des copies dont les lettres accentuées ont été perdues (« j'? prouve »). Le texte propre du bon enregistrement est affiché plutôt que des paroles qui décalent ou se lisent mal ; **Versions** permet toujours de choisir une version synchronisée (les copies abîmées y sont marquées *Texte abîmé*). |
 | *Instrumental* | LRCLIB indique un titre instrumental. |
 | *LRCLIB est injoignable / surchargée* | Aucun serveur LRCLIB n'a répondu ; l'app réessaie chaque minute. Un miroir aide — voir *Sources de paroles* ci-dessous. |
 
@@ -116,7 +116,8 @@ préférence — lrclib.net par défaut. Ajoutez un miroir (une copie de la base
 que vous gérez, par ex. `http://192.168.1.20:3300`), déplacez-le avec ↑ ↓ et vérifiez-le avec
 **Tester**. Quand un serveur est en panne, surchargé ou n'a pas la chanson, le suivant est
 interrogé. Chaque serveur interrogé reçoit le titre, l'artiste, l'album et la durée du morceau.
-Monter un miroir, et où le compagnon garde les paroles trouvées : [les paroles à la
+Avec un jeton TextFromTrack, TFT-LYRICS-API est affiché à part : il est interrogé après vos serveurs,
+avant lrclib.net. Monter un miroir, et où le compagnon garde les paroles trouvées : [les paroles à la
 maison](../lyrics-database.fr.md).
 
 Réglages → **À propos**, tout en bas : la version et le build dont elle est issue (un commit, avec
@@ -125,7 +126,7 @@ les notes de cette version, ce guide et la page pour signaler un problème. Indi
 build quand vous en signalez un.
 
 Une pastille en haut de l'écran annonce les nouvelles versions (`UPDATE_CHECK=false` désactive la
-vérification). L'app de bureau peut aussi vous prévenir à la fin d'un lot ou d'une transcription IA
+vérification). L'app de bureau peut aussi vous prévenir à la fin d'un lot ou d'une transcription IA (bientôt)
 (barre des menus → *Notifications*).
 
 ---

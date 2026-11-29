@@ -567,7 +567,7 @@
     "lrclib_unreachable": "LRCLIB is unreachable ({{msg}}). Retrying in a minute.",
     "not_found": "No lyrics found for this track. Try “Other versions” with a simpler title.",
     "tip_click_line": "Click a line to jump there.",
-    "library_hint": "Add your music folder to save lyrics into your files and generate AI lyrics with TextFromTrack.",
+    "library_hint": "Add your music folder to save lyrics into your files (AI lyrics with TextFromTrack: coming soon).",
     "library_hint_open": "Open settings",
     "dismiss": "Dismiss",
     "search_title": "Title",

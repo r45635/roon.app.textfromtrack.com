@@ -11,10 +11,11 @@ things keep it working when lrclib.net is slow or down:
    home. Songs you've never played are found too, without lrclib.net, and the lookups stay on your
    network.
 
-With a **TextFromTrack token** (the same one used for AI transcription), the companion also asks
+With a **TextFromTrack token** (the same one that will bring AI lyrics, coming soon), the companion also asks
 **TFT-LYRICS-API**, TextFromTrack's own copy of the LRCLIB database, kept up to date daily: after
 your own servers, before lrclib.net. Nothing to set up — it shows under Settings → Lyrics Sources as
-`lyrics.textfromtrack.com/…`, and without a token it is simply not used.
+`lyrics.textfromtrack.com/…`, and without a token it is simply not used. TextFromTrack is in private
+beta: new accounts cannot get a token yet.
 
 And once it runs, the companion is itself a lyrics server for the rest of your network: it answers
 LRCLIB's own `GET /api/get`, so anything that speaks LRCLIB — a [TFT Panel](https://r45635.github.io/tft-panel/),
@@ -67,8 +68,9 @@ re-creating the container.
 
 ### Back it up, move it, start over
 
-- **Back up or move it:** copy the `storage` folder (Docker: `data`). It also holds your settings
-  and your Roon pairing.
+- **Back up or move it:** copy the `storage` folder. It also holds your settings. Docker: the `data`
+  folder holds everything, Roon pairing included; elsewhere the pairing is `config.json`, next to
+  `storage` (desktop: the app's user-data folder; Node.js install: the repo folder) — copy it too.
 - **Start over:** quit the app (Docker: `docker compose stop`), delete `lrc-cache`, start again.
   Delete `lyrics-prefs.json` too to forget timing offsets and version choices. Lyrics you edited in
   the LRC editor without saving them into a music file live only in the cache: export them first (**Download** in the player) if you want
@@ -88,8 +90,8 @@ asks your copy first.
 
 **Worth it when:**
 - lrclib.net is down or overloaded and you'd rather not wait;
-- you want lookups to stay on your network: with lrclib.net removed from the list, nothing about what
-  you play leaves the house;
+- you want lookups to stay on your network: with lrclib.net removed from the list and no TextFromTrack
+  token, nothing about what you play leaves the house;
 - several screens or companions look up lyrics all day.
 
 **Not worth it** if you have no machine with ~320 GB free and always on: the cache alone already
@@ -302,7 +304,7 @@ companion's [docker-compose.yml](../docker-compose.yml).
 ### How the companion uses the list
 
 The order is: your servers as listed, then TFT-LYRICS-API (with a TextFromTrack token), then
-lrclib.net. TFT-LYRICS-API's address comes from your TextFromTrack account each day, and again at
+lrclib.net. TFT-LYRICS-API goes just before lrclib.net in your list, or last if lrclib.net isn't in it. TFT-LYRICS-API's address comes from your TextFromTrack account each day, and again at
 once when you save or clear your token (clearing it stops using TFT-LYRICS-API right away); it is
 not in the list you edit and is never written to a log.
 
@@ -315,8 +317,8 @@ not in the list you edit and is never written to a log.
 - "No lyrics" is decided by the **last** server only. If the last server fails, the song is reported
   as an error, not as "no lyrics", and is tried again a minute later.
 - **Privacy:** every server asked receives the track's title, artist, album and length. With the
-  mirror first, songs it has never reach lrclib.net. Remove lrclib.net from the list to keep every
-  lookup at home, at the cost of songs newer than your dump.
+  mirror first, songs it has never reach lrclib.net. Remove lrclib.net from the list and clear the
+  TextFromTrack token to keep every lookup at home, at the cost of songs newer than your dump.
 
 Up to 5 servers. Several companions, on several computers, can share one mirror.
 

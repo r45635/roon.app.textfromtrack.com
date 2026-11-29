@@ -11,10 +11,11 @@ Deux choses le font fonctionner quand lrclib.net est lent ou en panne :
    un serveur chez vous. Les morceaux jamais écoutés sont trouvés aussi, sans lrclib.net, et les
    recherches restent sur votre réseau.
 
-Avec un **jeton TextFromTrack** (le même que pour la transcription par IA), le compagnon interroge
+Avec un **jeton TextFromTrack** (le même qui apportera les paroles IA, bientôt), le compagnon interroge
 aussi **TFT-LYRICS-API**, la copie de la base LRCLIB tenue par TextFromTrack et mise à jour chaque
 jour : après vos propres serveurs, avant lrclib.net. Rien à régler — il apparaît dans Réglages →
 Sources de paroles sous `lyrics.textfromtrack.com/…`, et sans jeton il n'est simplement pas utilisé.
+TextFromTrack est en bêta privée : les nouveaux comptes ne peuvent pas encore obtenir de jeton.
 
 Et une fois lancé, le compagnon est lui-même un serveur de paroles pour le reste de votre réseau :
 il répond au `GET /api/get` de LRCLIB, donc tout ce qui parle LRCLIB — un
@@ -69,8 +70,10 @@ recréation du conteneur.
 
 ### Le sauvegarder, le déplacer, repartir de zéro
 
-- **Sauvegarder ou déplacer :** copiez le dossier `storage` (Docker : `data`). Il contient aussi vos
-  réglages et l'appairage avec Roon.
+- **Sauvegarder ou déplacer :** copiez le dossier `storage`. Il contient aussi vos réglages. Docker :
+  le dossier `data` contient tout, appairage avec Roon compris ; ailleurs l'appairage est
+  `config.json`, à côté de `storage` (app de bureau : son dossier de données ; installation Node.js :
+  le dossier du dépôt) — copiez-le aussi.
 - **Repartir de zéro :** quittez l'app (Docker : `docker compose stop`), supprimez `lrc-cache`,
   relancez. Supprimez aussi `lyrics-prefs.json` pour oublier décalages et choix de versions. Les
   paroles modifiées dans l'éditeur LRC sans les enregistrer dans un fichier audio n'existent que dans
@@ -91,8 +94,8 @@ le compagnon interroge votre copie en premier.
 
 **Utile quand :**
 - lrclib.net est en panne ou surchargé et que vous ne voulez pas attendre ;
-- vous voulez que les recherches restent sur votre réseau : sans lrclib.net dans la liste, rien de ce
-  que vous écoutez ne sort de chez vous ;
+- vous voulez que les recherches restent sur votre réseau : sans lrclib.net dans la liste et sans jeton
+  TextFromTrack, rien de ce que vous écoutez ne sort de chez vous ;
 - plusieurs écrans ou compagnons cherchent des paroles toute la journée.
 
 **Pas la peine** sans machine allumée en permanence avec ~320 Go libres : le cache seul couvre déjà
@@ -308,7 +311,8 @@ l'adresse répond depuis votre ordinateur, le conteneur ne la joint pas. Lancez-
 ### Comment le compagnon utilise la liste
 
 L'ordre : vos serveurs dans l'ordre de la liste, puis TFT-LYRICS-API (avec un jeton TextFromTrack),
-puis lrclib.net. L'adresse de TFT-LYRICS-API vient de votre compte TextFromTrack chaque jour, et à
+puis lrclib.net. TFT-LYRICS-API se place juste avant lrclib.net dans votre liste, ou à la fin si
+lrclib.net n'y est pas. L'adresse de TFT-LYRICS-API vient de votre compte TextFromTrack chaque jour, et à
 nouveau dès que vous enregistrez ou effacez votre jeton (l'effacer arrête aussitôt d'utiliser
 TFT-LYRICS-API) ; elle n'est pas dans la liste que vous modifiez et n'est jamais écrite dans un journal.
 
@@ -324,7 +328,7 @@ TFT-LYRICS-API) ; elle n'est pas dans la liste que vous modifiez et n'est jamais
   en erreur, pas « sans paroles », et une nouvelle tentative a lieu une minute plus tard.
 - **Confidentialité :** chaque serveur interrogé reçoit le titre, l'artiste, l'album et la durée du
   morceau. Avec le miroir en premier, les morceaux qu'il connaît n'atteignent jamais lrclib.net.
-  Retirez lrclib.net de la liste pour que tout reste chez vous, au prix des morceaux plus récents que
+  Retirez lrclib.net de la liste et effacez le jeton TextFromTrack pour que tout reste chez vous, au prix des morceaux plus récents que
   votre export.
 
 Jusqu'à 5 serveurs. Plusieurs compagnons, sur plusieurs ordinateurs, peuvent partager un même miroir.

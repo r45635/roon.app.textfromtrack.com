@@ -136,7 +136,7 @@ Copy `.env.example` to `.env` and fill in the values.
 | `PORT` | `3888` | HTTP port for the Express server |
 | `APP_BASE_URL` | `http://localhost:3888` | Public base URL |
 | `ROON_EXTENSION_ID` | `com.textfromtrack.roon.companion` | Roon extension identifier |
-| `ROON_DISPLAY_NAME` | `TextFromTrack Roon Companion` | Name shown in Roon Settings |
+| `ROON_DISPLAY_NAME` | `TextFromTrack Roon Companion @ <hostname>` | Name shown in Roon Settings |
 | `ROON_DISPLAY_VERSION` | _(app version)_ | Version shown in Roon Settings |
 | `ROON_PUBLISHER` | `TextFromTrack` | Publisher shown in Roon Settings |
 | `ROON_CORE_HOST` | _(empty)_ | Direct Roon Core IP — skips auto-discovery (required in Docker on macOS/Windows) |
@@ -146,7 +146,7 @@ Copy `.env.example` to `.env` and fill in the values.
 | `MUSIC_ROOTS` | _(empty)_ | Comma-separated absolute paths to scan |
 | `LRCLIB_URLS` | _(empty = `https://lrclib.net`)_ | LRCLIB servers in order of preference, comma-separated — e.g. `http://192.168.1.20:3300,https://lrclib.net` for a home mirror first. A request falls through to the next server when one fails or doesn't have the record; a miss is only trusted from the last one. Mirrors get a 5 s deadline, lrclib.net 20 s. Running one: [lyrics-database.md](lyrics-database.md#2-your-own-lrclib-mirror) |
 | `TFT_BASE_URL` | `https://app.textfromtrack.com/api/v1` | TextFromTrack API base URL |
-| `TFT_TOKEN` | _(empty)_ | Your Personal Access Token |
+| `TFT_TOKEN` | _(empty)_ | Your TextFromTrack token: TFT-LYRICS-API is asked after your own LRCLIB servers, before lrclib.net; AI lyrics are coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet. Settings → TextFromTrack API Key overrides it |
 | `TFT_DEFAULT_EXPORT_FORMAT` | `lrc` | Export format (`lrc`, `srt`, `txt`, `json`) |
 | `TFT_DEFAULT_PINYIN` | `false` | Enable Pinyin romanization |
 | `TFT_DEFAULT_VINTAGE` | `false` | Enable vintage transcription mode |
@@ -510,8 +510,9 @@ Defined in [src/utils/normalize.js](../src/utils/normalize.js).
 - Its URL carries an access key: kept in memory only, never in settings, logs, error messages or the UI (Settings → Lyrics Sources shows `lyrics.textfromtrack.com/…`). `serverLabel()` now shows the host only for any server with a path
 - Refreshed daily; a wrong-key answer (plain-text 404) asks the platform again at most once per 10 minutes; saving or clearing the token in Settings drops the list at once and asks again
 
-### Next release
+### v0.8.1 ✓ — a restart leaves no stale announcement on the LAN
 - Stopping the companion (`docker stop`, quitting the app) withdraws its mDNS announcement (`unpublishAll`, TTL 0) before exiting, so other hosts drop it at once instead of listing the old record (an old `version`) until it expires (`withdrawAdvert` in `src/utils/mdnsAdvert.js`, 1 s cap)
+- Docs checked against the code: macOS 13+ (Electron 44), Node.js 22, the real Linux package and command, the Windows portable `.exe`, the settings' real names, the desktop port (`PORT` in the app's environment, not `.env`), the music volume `:rw` with `MUSIC_ROOTS`, `ACCESS_TOKEN`/`ALLOWED_HOSTS` behind a proxy, and what a TextFromTrack token sends out (TFT-LYRICS-API) everywhere privacy is described
 
 ### Upcoming
 

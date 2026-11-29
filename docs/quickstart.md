@@ -45,6 +45,9 @@ try **Other versions**.
   whole library from LRCLIB, sync lyrics yourself — see the [library guide](guide/library.md).
 - **AI lyrics — coming soon**: [TextFromTrack](https://app.textfromtrack.com) will write synced lyrics for songs no
   one has transcribed. The service is still in development.
+- **TextFromTrack token** (`TFT_TOKEN`, or Settings → TextFromTrack API Key): the companion also asks
+  TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, after your own servers and before
+  lrclib.net. TextFromTrack is in private beta: new accounts cannot get a token yet.
 - **Access token** (`ACCESS_TOKEN`): require it from other devices on your network.
 - **Only feeding a screen that reaches Roon itself?** Start it with `ROON_ENABLED=false` and it is a
   lyrics server and nothing else: no pairing, nothing to enable in Roon, and steps 2 and 3 above do

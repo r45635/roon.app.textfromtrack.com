@@ -51,8 +51,9 @@ services:
     environment:
       # ── Optional ─────────────────────────────────────────────────────────────
 
-      # TextFromTrack Personal Access Token, for AI lyrics — coming soon (service in development).
-      # Sign-ups are closed for now, so new users cannot get a token yet. Leave it empty.
+      # TextFromTrack token: also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database)
+      # after your mirrors and before lrclib.net; AI lyrics are coming soon.
+      # TextFromTrack is in private beta: new accounts cannot get a token yet. Without one, leave it empty.
       TFT_TOKEN: ""
 
       # Path(s) to your music inside the container — must match the volume above.

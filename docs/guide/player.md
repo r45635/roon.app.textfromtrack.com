@@ -95,7 +95,7 @@ the companion's version and its GitHub address.
 | *macOS is blocking the connection* | System Settings → Privacy & Security → Local Network → allow the app. |
 | *Server unreachable* | The companion itself isn't running (app quit, container stopped). |
 | *No lyrics found* | LRCLIB has nothing for this title — try **Other versions** with a simpler title. |
-| *Plain text, not synced* | LRCLIB has synced lyrics only for another recording (a live take, another length), or only copies whose accented letters were lost ("j'? prouve"). The clean plain text of the right one is shown rather than lyrics that drift or can't be read; **Other versions** still lets you pick a synced one (damaged copies are marked *Damaged text*). |
+| *Not time-synced* | LRCLIB has synced lyrics only for another recording (a live take, another length), or only copies whose accented letters were lost ("j'? prouve"). The clean plain text of the right one is shown rather than lyrics that drift or can't be read; **Other versions** still lets you pick a synced one (damaged copies are marked *Damaged text*). |
 | *Instrumental* | LRCLIB marks the track as instrumental. |
 | *LRCLIB is unreachable / overloaded* | No LRCLIB server answered; the app tries again every minute. A mirror helps — see *Lyrics Sources* below. |
 
@@ -112,7 +112,8 @@ Settings → **Lyrics Sources**: the LRCLIB servers lyrics come from, in order o
 lrclib.net by default. Add a mirror (a copy of LRCLIB's database on a server you run, e.g.
 `http://192.168.1.20:3300`), move it with ↑ ↓, and check it with **Test**. When a server is down,
 busy or doesn't have the song, the next one is asked. Each server asked receives the track's title,
-artist, album and length. Setting up a mirror, and where the companion keeps the lyrics it found:
+artist, album and length. With a TextFromTrack token, TFT-LYRICS-API is listed apart: it is asked
+after your servers, before lrclib.net. Setting up a mirror, and where the companion keeps the lyrics it found:
 [lyrics at home](../lyrics-database.md).
 
 Settings → **About**, at the bottom: the version and the build it was made from (a commit, with
@@ -121,7 +122,7 @@ release notes, this guide and the page to report a problem. Quote the version an
 report one.
 
 A notice in the top bar says when a new version is out (`UPDATE_CHECK=false` turns the check off).
-The desktop app can also notify you when a batch or an AI transcription ends (menu bar →
+The desktop app can also notify you when a batch or an AI transcription (coming soon) ends (menu bar →
 *Notifications*).
 
 ---

@@ -111,9 +111,10 @@ appuyez sur **Espace** au début de chaque ligne.
 ## Des paroles IA — bientôt
 
 Pour les morceaux que personne n'a transcrits, [TextFromTrack](https://app.textfromtrack.com)
-écoutera le fichier et écrira des paroles synchronisées. Le service est encore en développement et
-pas encore ouvert aux comptes. Le compagnon a déjà l'intégration : quand vous pourrez y créer une
-clé API, collez-la dans Réglages → **Clé API TextFromTrack**, et **Générer les paroles avec
+écoutera le fichier et écrira des paroles synchronisées. C'est pour bientôt. La clé API apporte
+déjà [TFT-LYRICS-API](../lyrics-database.fr.md) ; TextFromTrack est en bêta privée, les nouveaux
+comptes ne peuvent donc pas encore obtenir de clé. Si vous en avez une, collez-la dans Réglages →
+**Clé API TextFromTrack** ; quand les paroles IA ouvriront, **Générer les paroles avec
 TextFromTrack** sous le fichier associé enregistrera le résultat avec vos options de Gestion des
 fichiers et le listera dans l'historique.
 
