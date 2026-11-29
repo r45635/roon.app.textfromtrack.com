@@ -6,7 +6,9 @@
 #   2. Open http://localhost:3888 and enable the extension in Roon → Settings → Extensions
 #   That's enough for live synced lyrics of whatever Roon plays.
 #   To save lyrics into your files, also mount your music folder (below).
-#   AI lyrics with TextFromTrack (TFT_TOKEN) are coming soon — the service is still in development.
+#   TFT_TOKEN (a TextFromTrack token) also asks TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB
+#   database, after your mirrors and before lrclib.net; AI lyrics are coming soon.
+#   TextFromTrack is in private beta: new accounts cannot get a token yet.
 #
 # Only here to give lyrics to a screen that talks to Roon itself (a TFT Panel in direct
 # mode)? Set ROON_ENABLED=false below: this becomes a lyrics server and nothing else —

@@ -119,6 +119,9 @@ Point the companion at your music folder and it does more:
   (every other tag and the artwork are kept, with an optional backup).
 - **Fill your whole library** from LRCLIB in one batch, without ever replacing lyrics you have.
 - **Sync lyrics yourself**: press Space on each line while Roon plays.
+- **TFT-LYRICS-API** (since v0.8.0). With a TextFromTrack token, the companion also asks
+  TextFromTrack's daily-updated copy of the LRCLIB database, after your own mirrors and before
+  lrclib.net ([how](docs/lyrics-database.md)). TextFromTrack is in private beta: new accounts cannot get a token yet.
 - **AI lyrics — coming soon.** For songs no one has transcribed, [TextFromTrack](https://app.textfromtrack.com)
   will listen to the file and write synced lyrics. The service is still in development; the
   integration is already in the app.
@@ -130,8 +133,8 @@ Point the companion at your music folder and it does more:
 ## Private and local
 
 - **It runs on your machine or your NAS**, next to your Roon Core. No account, no cloud of its own.
-- **Only the track's title, artist, album and length** go to LRCLIB (lrclib.net, or the mirrors
-  you list) to find lyrics — for the playing track and the next three in the queue. Your files go
+- **Only the track's title, artist, album and length** go to LRCLIB (lrclib.net, the mirrors
+  you list, and TFT-LYRICS-API if you set a TextFromTrack token) to find lyrics — for the playing track and the next three in the queue. Your files go
   to TextFromTrack only if you use AI lyrics (coming soon).
 - **Screenshot mode** replaces your Core, zone and speaker names, account and folders with neutral
   ones, to share screenshots and bug reports safely. Every picture here was taken with it.

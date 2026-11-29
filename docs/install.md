@@ -106,7 +106,7 @@ The app starts silently in the tray. Here's how to complete the setup:
 1. **Click "Open UI" in the tray menu** — Click the tray icon → **Open UI**. Your default browser opens to `http://localhost:3888`.
 2. **Authorize with Roon** — In the **Roon** section of the app, you'll see a "Waiting for authorization" status. On your Roon Core, go to *Settings → Extensions* and enable **TextFromTrack Roon Companion**.
 3. **Add your music library** — In *Settings → Music Library*, add the root path(s) where your music files live on this machine. Click **Scan Library**.
-4. **(Optional) Add a TextFromTrack API key** — In *Settings → TextFromTrack API*, paste your API token to enable AI transcription for tracks that have no existing lyrics.
+4. **(Optional) Add a TextFromTrack API key** — In *Settings → TextFromTrack API*, paste your API token. It gives the companion TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, asked after your own mirrors and before lrclib.net; AI transcription for tracks with no lyrics is coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet.
 
 > ✅ **Start at Login** is on for a fresh install (since v0.7.1) and lives in the tray menu. Leave it
 > on if a screen takes its lyrics from this app: quitting the app, or a laptop that sleeps, silences
@@ -137,7 +137,7 @@ Or download it directly from the [GitHub repository](https://github.com/r45635/r
 **2. Set your music folder**
 
 Open `docker-compose.yml` and set:
-- `TFT_TOKEN` is optional and only used for AI lyrics: leave it empty. TextFromTrack sign-ups are closed for now, so new users cannot get a token yet.
+- `TFT_TOKEN` is optional: with it, the companion also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net); AI lyrics are coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet. Without one, leave it empty.
 - The music volume path (left side of `- /path/to/your/music:/music:ro`) — the directory where your FLAC/MP3 files live on the host
 
 **3. Start**
