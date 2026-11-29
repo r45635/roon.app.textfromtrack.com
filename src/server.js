@@ -13,7 +13,7 @@ const { watchQueue } = require('./lyrics/queuePrefetch');
 const { buildError, E } = require('./utils/normalize');
 const { hostGuard, originGuard } = require('./utils/requestGuards');
 const { accessGuard } = require('./utils/accessGuard');
-const { txtRecord, serviceHost } = require('./utils/mdnsAdvert');
+const { txtRecord, serviceHost, withdrawAdvert } = require('./utils/mdnsAdvert');
 const pkg = require('../package.json');
 
 const app = express();
@@ -101,9 +101,12 @@ app.listen(config.port, () => {
     logger.info({ port: config.port }, 'mDNS service advertised (_textfromtrack._tcp)');
     // A signal listener replaces Node's default exit, so exit explicitly —
     // otherwise SIGTERM (Electron quit, docker stop) leaves the backend running.
+    // Say goodbye on the LAN first, so screens drop this record now instead of at its TTL.
+    let stopping = false;
     const stopBonjour = () => {
-      try { bonjour.destroy(); } catch {}
-      process.exit(0);
+      if (stopping) return;
+      stopping = true;
+      withdrawAdvert(bonjour, () => process.exit(0));
     };
     process.once('SIGTERM', stopBonjour);
     process.once('SIGINT',  stopBonjour);

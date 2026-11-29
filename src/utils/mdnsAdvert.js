@@ -31,4 +31,27 @@ function serviceHost(hostname) {
   return `tft-${String(hostname || 'companion').replace(/\.local$/i, '')}.local`;
 }
 
-module.exports = { txtRecord, serviceHost };
+/**
+ * Withdraw the announcement, then call `done` once. destroy() alone sends nothing: other hosts
+ * keep the old record (an old `version` next to the new one) until its TTL runs out.
+ * unpublishAll() sends every record again with TTL 0 — the mDNS goodbye. A socket that never
+ * answers must not hold the exit: after `timeoutMs` we go anyway.
+ */
+function withdrawAdvert(bonjour, done, timeoutMs = 1000) {
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    try { bonjour.destroy(); } catch { /* exiting anyway */ }
+    done();
+  };
+  const timer = setTimeout(finish, timeoutMs);
+  try {
+    bonjour.unpublishAll(finish);
+  } catch {
+    finish();
+  }
+}
+
+module.exports = { txtRecord, serviceHost, withdrawAdvert };

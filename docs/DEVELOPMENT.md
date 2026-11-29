@@ -510,6 +510,9 @@ Defined in [src/utils/normalize.js](../src/utils/normalize.js).
 - Its URL carries an access key: kept in memory only, never in settings, logs, error messages or the UI (Settings → Lyrics Sources shows `lyrics.textfromtrack.com/…`). `serverLabel()` now shows the host only for any server with a path
 - Refreshed daily; a wrong-key answer (plain-text 404) asks the platform again at most once per 10 minutes; saving or clearing the token in Settings drops the list at once and asks again
 
+### Next release
+- Stopping the companion (`docker stop`, quitting the app) withdraws its mDNS announcement (`unpublishAll`, TTL 0) before exiting, so other hosts drop it at once instead of listing the old record (an old `version`) until it expires (`withdrawAdvert` in `src/utils/mdnsAdvert.js`, 1 s cap)
+
 ### Upcoming
 
 #### Local tag editor (mp3tag-style, lyrics-aware)
