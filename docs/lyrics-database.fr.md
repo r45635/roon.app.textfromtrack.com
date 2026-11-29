@@ -308,8 +308,9 @@ l'adresse répond depuis votre ordinateur, le conteneur ne la joint pas. Lancez-
 ### Comment le compagnon utilise la liste
 
 L'ordre : vos serveurs dans l'ordre de la liste, puis TFT-LYRICS-API (avec un jeton TextFromTrack),
-puis lrclib.net. L'adresse de TFT-LYRICS-API vient de votre compte TextFromTrack chaque jour ; elle
-n'est pas dans la liste que vous modifiez et n'est jamais écrite dans un journal.
+puis lrclib.net. L'adresse de TFT-LYRICS-API vient de votre compte TextFromTrack chaque jour, et à
+nouveau dès que vous enregistrez ou effacez votre jeton (l'effacer arrête aussitôt d'utiliser
+TFT-LYRICS-API) ; elle n'est pas dans la liste que vous modifiez et n'est jamais écrite dans un journal.
 
 - Les serveurs sont interrogés **dans l'ordre** ; le premier qui a le morceau répond.
 - **Absent du miroir** → le serveur suivant est interrogé. Un export est une photo à une date : les

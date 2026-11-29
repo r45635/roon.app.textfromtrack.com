@@ -302,8 +302,9 @@ companion's [docker-compose.yml](../docker-compose.yml).
 ### How the companion uses the list
 
 The order is: your servers as listed, then TFT-LYRICS-API (with a TextFromTrack token), then
-lrclib.net. TFT-LYRICS-API's address comes from your TextFromTrack account each day; it is not in
-the list you edit and is never written to a log.
+lrclib.net. TFT-LYRICS-API's address comes from your TextFromTrack account each day, and again at
+once when you save or clear your token (clearing it stops using TFT-LYRICS-API right away); it is
+not in the list you edit and is never written to a log.
 
 - Servers are asked **in order**; the first one that has the song answers.
 - **Not on the mirror** → the next server is asked. A dump is a snapshot, so songs added to LRCLIB

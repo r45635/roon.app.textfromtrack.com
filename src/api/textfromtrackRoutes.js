@@ -8,6 +8,7 @@ const config = require('../config');
 const logger = require('../utils/logger');
 const { E, buildError } = require('../utils/normalize');
 const tftClient = require('../textfromtrack/tftClient');
+const tftLyricsServers = require('../lyrics/tftLyricsServers');
 const transcriptionService = require('../textfromtrack/transcriptionService');
 const { retryTranscription, embedExistingJob } = transcriptionService;
 const jobStore = require('../textfromtrack/jobStore');
@@ -55,6 +56,8 @@ router.post('/config', (req, res) => {
   const cleaned = tft_token.trim();
   userSettings.set({ tft_token: cleaned });
   logger.info({ token_set: !!cleaned }, 'TFT token updated via UI');
+  // TFT-LYRICS-API is handed out per token: stop using the old one's now, fetch the new one's.
+  tftLyricsServers.tokenChanged();
   res.json({
     success: true,
     token_configured: !!cleaned,

@@ -13,11 +13,17 @@ const logger = require('../utils/logger');
 
 const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 const RETRY_AFTER_FAILURE_MS = 10 * 60 * 1000;
+// A wrong-key answer forces a refresh at most this often. While a rotation is half done (the key
+// changed on the service, not yet on the platform) the platform keeps handing out the old URL:
+// without a floor, every lyrics lookup of every companion would ask it again.
+const MIN_FORCED_REFRESH_MS = 10 * 60 * 1000;
 
 let _servers = [];          // [{ name, url }]
 let _refreshAt = 0;         // when to ask the platform again (0 = at the first use)
 let _inflight = null;
 let _fetcher = null;        // test seam: async () => ({ status, body })
+let _lastForcedAt = -Infinity;
+let _now = Date.now;        // test seam
 
 function _defaultFetcher() {
   // Lazy: tftClient pulls in the settings store; tests inject a fetcher instead.
@@ -38,25 +44,25 @@ async function _refresh() {
     const res = await (_fetcher || _defaultFetcher)();
     if (!res) {                                  // no TFT token configured
       _servers = [];
-      _refreshAt = Date.now() + RETRY_AFTER_FAILURE_MS;
+      _refreshAt = _now() + RETRY_AFTER_FAILURE_MS;
       return;
     }
     _servers = _valid(res.body && res.body.servers);
     const ttlS = Number(res.body && res.body.refresh_after_s);
-    _refreshAt = Date.now() + (Number.isFinite(ttlS) && ttlS > 0 ? ttlS * 1000 : DEFAULT_TTL_MS);
+    _refreshAt = _now() + (Number.isFinite(ttlS) && ttlS > 0 ? ttlS * 1000 : DEFAULT_TTL_MS);
     logger.info({ count: _servers.length, names: _servers.map(s => s.name) }, 'TFT lyrics servers refreshed');
   } catch (err) {
     // A 401/403 means this token gets none: drop what we had. A network error keeps it.
     const status = err && err.details && err.details.http_status;
     if (status === 401 || status === 403) _servers = [];
-    _refreshAt = Date.now() + RETRY_AFTER_FAILURE_MS;
+    _refreshAt = _now() + RETRY_AFTER_FAILURE_MS;
     logger.info({ err: err.message, status }, 'TFT lyrics servers not refreshed; keeping the previous list');
   }
 }
 
 /** Ask the platform now if due. Resolves when done; callers on the request path don't wait. */
 function refreshIfDue() {
-  if (Date.now() < _refreshAt) return Promise.resolve();
+  if (_now() < _refreshAt) return Promise.resolve();
   if (!_inflight) _inflight = _refresh().finally(() => { _inflight = null; });
   return _inflight;
 }
@@ -76,14 +82,38 @@ function isManaged(base) {
   return _servers.some(s => s.url === base);
 }
 
-/** A managed server answered as if its key were wrong (rotated): ask the platform again soon. */
+/**
+ * A managed server answered as if its key were wrong (rotated): ask the platform again, at most
+ * once per MIN_FORCED_REFRESH_MS.
+ * @returns {boolean} whether a refresh was scheduled
+ */
 function refreshSoon() {
+  if (_now() - _lastForcedAt < MIN_FORCED_REFRESH_MS) return false;
+  _lastForcedAt = _now();
   _refreshAt = 0;
+  return true;
+}
+
+/**
+ * The TFT token was saved, replaced or cleared: what the old one was handed out is no longer ours
+ * to use. Drop it at once and ask the platform with the new token (no token = nothing).
+ * @returns {Promise<void>}
+ */
+function tokenChanged() {
+  _servers = [];
+  _refreshAt = 0;
+  _lastForcedAt = -Infinity;
+  // A refresh still running for the old token would put its servers back: start ours after it.
+  return (_inflight || Promise.resolve()).then(() => { _refreshAt = 0; return refreshIfDue(); });
 }
 
 function _resetForTests(fetcher = null) {
-  _servers = []; _refreshAt = 0; _inflight = null; _fetcher = fetcher;
+  _servers = []; _refreshAt = 0; _inflight = null; _fetcher = fetcher; _lastForcedAt = -Infinity;
 }
 function _setFetcherForTests(fetcher) { _fetcher = fetcher; }
+function _setNowForTests(fn) { _now = fn || Date.now; }
 
-module.exports = { getUrls, describe, isManaged, refreshIfDue, refreshSoon, _resetForTests, _setFetcherForTests };
+module.exports = {
+  getUrls, describe, isManaged, refreshIfDue, refreshSoon, tokenChanged, MIN_FORCED_REFRESH_MS,
+  _resetForTests, _setFetcherForTests, _setNowForTests,
+};

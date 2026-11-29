@@ -165,8 +165,85 @@ describe('refresh', () => {
     managed._setFetcherForTests(async () => {
       throw Object.assign(new Error('Unauthorized'), { details: { http_status: 401 } });
     });
-    managed.refreshSoon();
+    managed.tokenChanged();
     await managed.refreshIfDue();
     assert.deepEqual(client.getServers().urls, [LRCLIB]);
+  });
+
+  test('a stale key costs one platform call per 10 minutes, not one per lookup', async () => {
+    let now = Date.now();
+    managed._setNowForTests(() => now);
+    try {
+      for (let i = 0; i < 20; i++) {
+        answers[TFT_HOST] = [{ status: 404, raw: 'not found' }];
+        answers['lrclib.net'] = [synced(i)];
+        await client.lrclibGet(`/api/get/${i}`);
+        await managed.refreshIfDue();
+      }
+      assert.equal(fetches, 2, 'the first refresh, then one forced by the wrong key');
+
+      now += managed.MIN_FORCED_REFRESH_MS;
+      answers[TFT_HOST] = [{ status: 404, raw: 'not found' }];
+      answers['lrclib.net'] = [synced(99)];
+      await client.lrclibGet('/api/get/99');
+      await managed.refreshIfDue();
+      assert.equal(fetches, 3, 'ten minutes later it may ask again');
+    } finally {
+      managed._setNowForTests(null);
+    }
+  });
+});
+
+describe('the TFT token changes', () => {
+  test('clearing it stops using what the old token was given, at once', async () => {
+    managed._setFetcherForTests(async () => null); // no token any more
+    const done = managed.tokenChanged();
+    assert.deepEqual(client.getServers().urls, [LRCLIB], 'dropped before the platform answers');
+    await done;
+    assert.deepEqual(client.getServers().urls, [LRCLIB]);
+    assert.deepEqual(managed.describe(), []);
+  });
+
+  test('a new token is asked for its servers at once, not at the next daily refresh', async () => {
+    const OTHER = `https://${TFT_HOST}/fedcba9876543210fedcba9876543210`;
+    managed._setFetcherForTests(async () => ({ status: 200, body: { servers: [{ name: 'TFT-LYRICS-API', url: OTHER }] } }));
+    await managed.tokenChanged();
+    assert.deepEqual(client.getServers().urls, [OTHER, LRCLIB]);
+  });
+
+  test('a refresh still running for the old token cannot put its servers back', async () => {
+    let release;
+    managed._setFetcherForTests(() => new Promise((r) => { release = r; }));
+    managed.refreshSoon();
+    const old = managed.refreshIfDue();             // in flight, old token
+    managed._setFetcherForTests(async () => null);  // the new state: no token
+    const done = managed.tokenChanged();
+    release({ status: 200, body: { servers: [{ name: 'TFT-LYRICS-API', url: TFT }] } });
+    await old;
+    await done;
+    assert.deepEqual(client.getServers().urls, [LRCLIB]);
+  });
+});
+
+describe('POST /api/tft/config', () => {
+  test('saving or clearing the token in the UI drops the old servers', async () => {
+    const express = require('express');
+    const routes = require('../../src/api/textfromtrackRoutes');
+    const app = express();
+    app.use(express.json());
+    app.use('/api/tft', routes);
+    const server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
+    try {
+      assert.deepEqual(client.getServers().urls, [TFT, LRCLIB]);
+      managed._setFetcherForTests(async () => null);
+      // The real http.get is replaced above for the lyrics servers: use fetch for the request.
+      const res = await fetch(`http://127.0.0.1:${server.address().port}/api/tft/config`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tft_token: '' }),
+      });
+      assert.equal(res.status, 200);
+      assert.deepEqual(client.getServers().urls, [LRCLIB]);
+    } finally {
+      server.close();
+    }
   });
 });
