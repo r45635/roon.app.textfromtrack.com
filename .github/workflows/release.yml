@@ -255,8 +255,8 @@ jobs:
 
             | Platform | File | Notes |
             |---|---|---|
-            | macOS | `-arm64.dmg` (Apple Silicon) / `.dmg` (Intel) | Drag to Applications. Requires macOS 11+. First launch: *System Settings → Privacy & Security → Open Anyway*, then allow local network access. |
-            | Windows | `Setup.exe` | Run the NSIS installer. Requires Windows 10+. |
+            | macOS | `-arm64.dmg` (Apple Silicon) / `.dmg` (Intel) | Drag to Applications. Requires macOS 13+. First launch: *System Settings → Privacy & Security → Open Anyway*, then allow local network access. |
+            | Windows | `Setup.exe` / portable `.exe` | Run the installer, or the portable `.exe` without installing. Requires Windows 10+. |
             | Linux | `.AppImage` | `chmod +x *.AppImage && ./TextFromTrack*.AppImage` |
             | Linux (Debian/Ubuntu) | `.deb` | `sudo dpkg -i *.deb` |
             | Docker (all platforms) | — | `docker compose up -d` — see below |
@@ -266,7 +266,7 @@ jobs:
             ```bash
             # Download docker-compose.yml
             curl -O https://raw.githubusercontent.com/r45635/roon.app.textfromtrack.com/main/docker-compose.yml
-            # Edit TFT_TOKEN and the music volume path, then:
+            # Works as is; optionally mount your music folder (and MUSIC_ROOTS) or set TFT_TOKEN, then:
             docker compose up -d
             ```
             Images: `ghcr.io/r45635/roon-companion` · `r45635/roon-companion`
