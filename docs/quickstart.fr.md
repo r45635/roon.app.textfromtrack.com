@@ -48,8 +48,7 @@ n'en a pas, essayez **Versions**.
   les titres que personne n'a transcrits. Le service est encore en développement.
 - **Jeton TextFromTrack** (`TFT_TOKEN`, ou Réglages → Clé API TextFromTrack) : le compagnon interroge
   aussi TFT-LYRICS-API, la copie de la base LRCLIB tenue par TextFromTrack, après vos propres serveurs
-  et avant lrclib.net. TextFromTrack est en bêta privée : les nouveaux comptes ne peuvent pas encore
-  obtenir de jeton.
+  et avant lrclib.net. N'importe qui peut ouvrir un compte TextFromTrack gratuit : vérifiez l'adresse, puis créez un jeton avec le scope Lyrics (250 recherches par jour ; les nouveaux comptes demandent le compagnon v0.8.2 ou plus récent).
 - **Jeton d'accès** (`ACCESS_TOKEN`) : l'exiger des autres appareils du réseau.
 - **Vous ne l'installez que pour un écran qui joint Roon lui-même ?** Lancez-le avec
   `ROON_ENABLED=false` : il devient un serveur de paroles et rien d'autre — aucun appairage, rien à

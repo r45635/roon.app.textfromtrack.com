@@ -47,7 +47,7 @@ try **Other versions**.
   one has transcribed. The service is still in development.
 - **TextFromTrack token** (`TFT_TOKEN`, or Settings → TextFromTrack API Key): the companion also asks
   TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, after your own servers and before
-  lrclib.net. TextFromTrack is in private beta: new accounts cannot get a token yet.
+  lrclib.net. Anyone can open a free TextFromTrack account: verify the address, then create a token with the Lyrics scope (250 lookups a day; new accounts need companion v0.8.2 or later).
 - **Access token** (`ACCESS_TOKEN`): require it from other devices on your network.
 - **Only feeding a screen that reaches Roon itself?** Start it with `ROON_ENABLED=false` and it is a
   lyrics server and nothing else: no pairing, nothing to enable in Roon, and steps 2 and 3 above do

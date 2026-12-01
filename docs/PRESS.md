@@ -36,7 +36,7 @@ leave your network to find its lyrics; a screenshot mode hides every personal na
 | Platform | macOS (Apple Silicon and Intel), Windows, Linux, Docker (amd64 / arm64) |
 | Requires | A Roon 2.x Core on the same network (none as a lyrics server for screens, `ROON_ENABLED=false`) |
 | Install | [Latest release](https://github.com/r45635/roon.app.textfromtrack.com/releases/latest) · `ghcr.io/r45635/roon-companion` · Docker Hub `r45635/roon-companion` |
-| Lyrics | [LRCLIB](https://lrclib.net) (free), your own mirror, or TFT-LYRICS-API with a TextFromTrack token (private beta); AI lyrics with [TextFromTrack](https://app.textfromtrack.com) coming soon |
+| Lyrics | [LRCLIB](https://lrclib.net) (free), your own mirror, or TFT-LYRICS-API with a free TextFromTrack token; AI lyrics with [TextFromTrack](https://app.textfromtrack.com) coming soon |
 | Languages | English, French |
 | License | MIT, free and open source |
 | Built with | Node.js, React, Electron |

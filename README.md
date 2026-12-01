@@ -121,7 +121,7 @@ Point the companion at your music folder and it does more:
 - **Sync lyrics yourself**: press Space on each line while Roon plays.
 - **TFT-LYRICS-API** (since v0.8.0). With a TextFromTrack token, the companion also asks
   TextFromTrack's daily-updated copy of the LRCLIB database, after your own mirrors and before
-  lrclib.net ([how](docs/lyrics-database.md)). TextFromTrack is in private beta: new accounts cannot get a token yet.
+  lrclib.net ([how](docs/lyrics-database.md)). Anyone can open a free TextFromTrack account: verify the address, then create a token with the Lyrics scope (250 lookups a day; new accounts need companion v0.8.2 or later).
 - **AI lyrics — coming soon.** For songs no one has transcribed, [TextFromTrack](https://app.textfromtrack.com)
   will listen to the file and write synced lyrics. The service is still in development; the
   integration is already in the app.

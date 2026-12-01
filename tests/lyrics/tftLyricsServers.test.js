@@ -18,17 +18,19 @@ const https = require('node:https');
 
 let answers = {};
 let calls = [];
+let sentAuth = {};   // host -> Authorization header of the last request to it (undefined: none)
 function fakeGet(scheme) {
   return (url, opts, cb) => {
     const { host } = new URL(url);
     calls.push(`${scheme} ${host}`);
+    sentAuth[host] = opts && opts.headers ? opts.headers.Authorization : undefined;
     const a = (answers[host] || []).shift() || { status: 500, body: {} };
     const req = new EventEmitter();
     req.destroy = () => {};
     setImmediate(() => {
       const res = new EventEmitter();
       res.statusCode = a.status;
-      res.headers = {};
+      res.headers = a.headers || {};
       cb(res);
       res.emit('data', Buffer.from(a.raw ?? JSON.stringify(a.body)));
       res.emit('end');
@@ -48,6 +50,8 @@ const KEY = '0123456789abcdef0123456789abcdef0123456789abcdef';
 const TFT_HOST = 'lyrics.example.test';
 const TFT = `https://${TFT_HOST}/${KEY}`;
 const MIRROR = 'http://192.168.2.57:3300';
+const USER_TOKEN = 'tft_user_token_0123456789abcdef';
+const TFT_PUBLIC = `https://${TFT_HOST}`;
 const LRCLIB = 'https://lrclib.net';
 const synced = id => ({ status: 200, body: { id, syncedLyrics: '[00:01.00]x' } });
 const notFound = { status: 404, body: { name: 'TrackNotFound' } };
@@ -58,7 +62,8 @@ function platformGives(servers, ttlS = 86400) {
 }
 
 beforeEach(async () => {
-  answers = {}; calls = []; fetches = 0;
+  answers = {}; calls = []; fetches = 0; sentAuth = {};
+  managed._setTokenForTests(() => USER_TOKEN);
   config.lrclibUrls = [];
   userSettings.set({ lrclib_urls: [] });
   client.clearCooldowns();
@@ -222,6 +227,79 @@ describe('the TFT token changes', () => {
     await old;
     await done;
     assert.deepEqual(client.getServers().urls, [LRCLIB]);
+  });
+});
+
+describe('auth "bearer": the user\'s own token, to that server only', () => {
+  beforeEach(async () => {
+    platformGives([{ name: 'TFT-LYRICS-API', url: TFT_PUBLIC, auth: 'bearer' }]);
+    await managed.refreshIfDue();
+  });
+
+  test('the token goes to TFT-LYRICS-API, never to the mirror or lrclib.net', async () => {
+    userSettings.set({ lrclib_urls: [MIRROR, LRCLIB] });
+    assert.deepEqual(client.getServers().urls, [MIRROR, TFT_PUBLIC, LRCLIB]);
+    answers['192.168.2.57:3300'] = [notFound];
+    answers[TFT_HOST] = [notFound];
+    answers['lrclib.net'] = [synced(7)];
+    await client.lrclibGet('/api/get/7');
+    assert.equal(sentAuth[TFT_HOST], `Bearer ${USER_TOKEN}`);
+    assert.equal(sentAuth['192.168.2.57:3300'], undefined);
+    assert.equal(sentAuth['lrclib.net'], undefined);
+  });
+
+  test('auth "path" or missing: no token sent, as before', async () => {
+    platformGives([{ name: 'TFT-LYRICS-API', url: TFT }]);
+    await managed.refreshIfDue();
+    answers[TFT_HOST] = [synced(7)];
+    await client.lrclibGet('/api/get/7');
+    assert.equal(sentAuth[TFT_HOST], undefined);
+    platformGives([{ name: 'TFT-LYRICS-API', url: TFT, auth: 'something-else' }]);
+    await managed.refreshIfDue();
+    assert.equal(managed.authHeaderFor(TFT), null);
+  });
+
+  test('no token configured: no header', () => {
+    managed._setTokenForTests(() => '');
+    assert.equal(managed.authHeaderFor(TFT_PUBLIC), null);
+  });
+
+  test('the same URL typed by the user still gets the token (the platform handed it out for it)', async () => {
+    userSettings.set({ lrclib_urls: [TFT_PUBLIC, LRCLIB] });
+    answers[TFT_HOST] = [synced(7)];
+    await client.lrclibGet('/api/get/7');
+    assert.equal(sentAuth[TFT_HOST], `Bearer ${USER_TOKEN}`);
+  });
+
+  test('the token is in no error message and no UI view', async () => {
+    answers[TFT_HOST] = [{ status: 401, raw: 'invalid token' }];
+    answers['lrclib.net'] = [{ status: 500, body: {} }];
+    await assert.rejects(client.lrclibGet('/api/get/7'), (err) => {
+      assert.ok(!err.message.includes(USER_TOKEN), err.message);
+      return true;
+    });
+    assert.ok(!JSON.stringify(client.describeServers()).includes(USER_TOKEN));
+  });
+
+  test('a 401 asks the platform again (token revoked or unverified)', async () => {
+    const before = fetches;
+    answers[TFT_HOST] = [{ status: 401, raw: 'invalid token' }];
+    answers['lrclib.net'] = [synced(7)];
+    await client.lrclibGet('/api/get/7');
+    await managed.refreshIfDue();
+    assert.equal(fetches, before + 1);
+  });
+
+  test('daily limit (429): lrclib.net answers, and TFT-LYRICS-API is skipped until Retry-After', async () => {
+    answers[TFT_HOST] = [{ status: 429, raw: 'daily limit reached', headers: { 'retry-after': '3600' } }];
+    answers['lrclib.net'] = [synced(7), synced(8)];
+    assert.equal((await client.lrclibGet('/api/get/7')).body.id, 7);
+    calls = [];
+    assert.equal((await client.lrclibGet('/api/get/8')).body.id, 8);
+    assert.deepEqual(calls, ['https lrclib.net'], 'not asked again before Retry-After');
+    client.clearCooldowns();
+    answers[TFT_HOST] = [synced(9)];
+    assert.equal((await client.lrclibGet('/api/get/9')).body.id, 9, '"Retry" asks it again');
   });
 });
 

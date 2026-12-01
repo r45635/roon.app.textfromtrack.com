@@ -14,8 +14,9 @@ things keep it working when lrclib.net is slow or down:
 With a **TextFromTrack token** (the same one that will bring AI lyrics, coming soon), the companion also asks
 **TFT-LYRICS-API**, TextFromTrack's own copy of the LRCLIB database, kept up to date daily: after
 your own servers, before lrclib.net. Nothing to set up — it shows under Settings → Lyrics Sources as
-`lyrics.textfromtrack.com/…`, and without a token it is simply not used. TextFromTrack is in private
-beta: new accounts cannot get a token yet.
+`lyrics.textfromtrack.com/…`, and without a token it is simply not used. Anyone can open a free
+TextFromTrack account: verify the address, then create a token with the Lyrics scope (250 lookups a
+day; new accounts need companion v0.8.2 or later).
 
 And once it runs, the companion is itself a lyrics server for the rest of your network: it answers
 LRCLIB's own `GET /api/get`, so anything that speaks LRCLIB — a [TFT Panel](https://r45635.github.io/tft-panel/),

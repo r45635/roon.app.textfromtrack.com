@@ -2,10 +2,15 @@
 
 /**
  * Lyrics servers handed out by the TextFromTrack platform (GET /api/v1/lyrics-servers), today
- * TFT-LYRICS-API at lyrics.textfromtrack.com. Its URL carries an access key, so:
+ * TFT-LYRICS-API at lyrics.textfromtrack.com. Each entry says how to use it (`auth`):
+ *   - "path": the URL carries an access key (accounts from before platform 1.10);
+ *   - "bearer": the URL has no key; send the user's own TFT token as `Authorization: Bearer`
+ *     (every other account; 250 lookups a day, 429 after that). Missing = "path".
+ * So:
  *   - it is asked for at runtime with the user's TFT token, never shipped in this public code;
  *   - it lives in memory only (never in the settings file a user might share);
- *   - it is never logged or shown: callers name it with lrclibClient.serverLabel() (host only).
+ *   - it is never logged or shown: callers name it with lrclibClient.serverLabel() (host only);
+ *   - the token goes only to the server the platform handed out for it (authHeaderFor()).
  * No token, or the platform says no, = no managed server: the user's own list still works.
  */
 
@@ -18,12 +23,13 @@ const RETRY_AFTER_FAILURE_MS = 10 * 60 * 1000;
 // without a floor, every lyrics lookup of every companion would ask it again.
 const MIN_FORCED_REFRESH_MS = 10 * 60 * 1000;
 
-let _servers = [];          // [{ name, url }]
+let _servers = [];          // [{ name, url, auth: 'path'|'bearer' }]
 let _refreshAt = 0;         // when to ask the platform again (0 = at the first use)
 let _inflight = null;
 let _fetcher = null;        // test seam: async () => ({ status, body })
 let _lastForcedAt = -Infinity;
 let _now = Date.now;        // test seam
+let _token = null;          // test seam: () => string
 
 function _defaultFetcher() {
   // Lazy: tftClient pulls in the settings store; tests inject a fetcher instead.
@@ -36,7 +42,11 @@ function _valid(list) {
   if (!Array.isArray(list)) return [];
   return list
     .filter(s => s && typeof s.url === 'string' && /^https:\/\/[^/?#]+(\/[^?#]*)?$/.test(s.url))
-    .map(s => ({ name: String(s.name || 'TFT-LYRICS-API'), url: s.url.replace(/\/+$/, '') }));
+    .map(s => ({
+      name: String(s.name || 'TFT-LYRICS-API'),
+      url: s.url.replace(/\/+$/, ''),
+      auth: s.auth === 'bearer' ? 'bearer' : 'path',
+    }));
 }
 
 async function _refresh() {
@@ -71,6 +81,17 @@ function refreshIfDue() {
 function getUrls() {
   refreshIfDue();
   return _servers.map(s => s.url);
+}
+
+/**
+ * The Authorization header for a request to base: `Bearer <TFT token>` when the platform handed
+ * base out with auth "bearer", else null. Never for any other server (the user's mirror, lrclib.net).
+ * INTERNAL: the value is the user's token; never log it.
+ */
+function authHeaderFor(base) {
+  if (!_servers.some(s => s.url === base && s.auth === 'bearer')) return null;
+  const token = _token ? _token() : require('../textfromtrack/tftClient').getEffectiveToken();
+  return token ? `Bearer ${token}` : null;
 }
 
 /** For the UI and logs: the name and the host, never the path (the key). */
@@ -110,10 +131,11 @@ function tokenChanged() {
 function _resetForTests(fetcher = null) {
   _servers = []; _refreshAt = 0; _inflight = null; _fetcher = fetcher; _lastForcedAt = -Infinity;
 }
+function _setTokenForTests(fn) { _token = fn; }
 function _setFetcherForTests(fetcher) { _fetcher = fetcher; }
 function _setNowForTests(fn) { _now = fn || Date.now; }
 
 module.exports = {
-  getUrls, describe, isManaged, refreshIfDue, refreshSoon, tokenChanged, MIN_FORCED_REFRESH_MS,
-  _resetForTests, _setFetcherForTests, _setNowForTests,
+  getUrls, describe, isManaged, authHeaderFor, refreshIfDue, refreshSoon, tokenChanged, MIN_FORCED_REFRESH_MS,
+  _resetForTests, _setFetcherForTests, _setNowForTests, _setTokenForTests,
 };

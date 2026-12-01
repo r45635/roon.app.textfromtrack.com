@@ -147,7 +147,11 @@ function _getOnce(base, urlPath) {
       req.destroy(new Error(`LRCLIB request timed out after ${timeoutMs / 1000}s`));
     }, timeoutMs);
 
-    const req = transport.get(url, { headers: { 'User-Agent': USER_AGENT } }, (res) => {
+    const headers = { 'User-Agent': USER_AGENT };
+    // TFT-LYRICS-API handed out with auth "bearer": the user's TFT token, to that server only.
+    const auth = tftLyricsServers.authHeaderFor(base);
+    if (auth) headers.Authorization = auth;
+    const req = transport.get(url, { headers }, (res) => {
       const chunks = [];
       let size = 0;
       res.on('data', chunk => {
@@ -242,6 +246,12 @@ async function lrclibGet(urlPath) {
     // for the new URL instead of failing with the old one for a day.
     if (tftLyricsServers.isManaged(base) && result.body === null && [401, 403, 404].includes(result.status)) {
       tftLyricsServers.refreshSoon();
+    }
+    // TFT-LYRICS-API's daily limit (429 until 00:00 UTC): skip it until then rather than asking it
+    // on every lookup. "Retry" (clearCooldowns) asks it again.
+    if (tftLyricsServers.isManaged(base) && result.status === 429 && !last) {
+      const waitS = Number.isFinite(result.retryAfterS) && result.retryAfterS > 0 ? result.retryAfterS : 3600;
+      _cooldownUntil.set(base, Date.now() + Math.min(waitS, 86400) * 1000);
     }
     const message = result.body === null && result.status < 300
       ? `LRCLIB HTTP ${result.status}: not an LRCLIB answer`

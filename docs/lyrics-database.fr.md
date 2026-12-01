@@ -15,7 +15,7 @@ Avec un **jeton TextFromTrack** (le même qui apportera les paroles IA, bientôt
 aussi **TFT-LYRICS-API**, la copie de la base LRCLIB tenue par TextFromTrack et mise à jour chaque
 jour : après vos propres serveurs, avant lrclib.net. Rien à régler — il apparaît dans Réglages →
 Sources de paroles sous `lyrics.textfromtrack.com/…`, et sans jeton il n'est simplement pas utilisé.
-TextFromTrack est en bêta privée : les nouveaux comptes ne peuvent pas encore obtenir de jeton.
+N'importe qui peut ouvrir un compte TextFromTrack gratuit : vérifiez l'adresse, puis créez un jeton avec le scope Lyrics (250 recherches par jour ; les nouveaux comptes demandent le compagnon v0.8.2 ou plus récent).
 
 Et une fois lancé, le compagnon est lui-même un serveur de paroles pour le reste de votre réseau :
 il répond au `GET /api/get` de LRCLIB, donc tout ce qui parle LRCLIB — un

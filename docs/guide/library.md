@@ -103,8 +103,8 @@ then writes them into the track.
 
 For songs no one has transcribed, [TextFromTrack](https://app.textfromtrack.com) will listen to
 the file and write synced lyrics. This is coming soon. The API key already brings
-[TFT-LYRICS-API](../lyrics-database.md) today; TextFromTrack is in private beta, so new accounts
-cannot get a key yet. With one, paste it in Settings → **TextFromTrack API Key**; once AI lyrics
+[TFT-LYRICS-API](../lyrics-database.md) today; anyone can open a free TextFromTrack account,
+verify the address and create a token with the Lyrics scope (250 lookups a day). Paste it in Settings → **TextFromTrack API Key**; once AI lyrics
 open, **Generate lyrics with TextFromTrack** under the matched file will save the result with your Files Management options and list it in Job History.
 
 ![The TextFromTrack API key in Settings](../media/en/library-ai.png)

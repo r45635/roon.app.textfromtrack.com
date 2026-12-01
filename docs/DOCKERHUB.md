@@ -40,7 +40,7 @@ With Compose, use the [docker-compose.yml](https://github.com/r45635/roon.app.te
 | `UPDATE_CHECK=false` | Never ask GitHub whether a newer release exists |
 | `ALLOWED_HOSTS` | Your domain, when behind a reverse proxy |
 | `MUSIC_ROOTS` + a music volume | Only if you want it to write lyrics into your files (mount `:rw`) |
-| `TFT_TOKEN` | Your [TextFromTrack](https://app.textfromtrack.com) token: the companion also asks TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net (AI lyrics: coming soon). TextFromTrack is in private beta: new accounts cannot get a token yet. |
+| `TFT_TOKEN` | Your [TextFromTrack](https://app.textfromtrack.com) token: the companion also asks TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net (AI lyrics: coming soon). Anyone can open a free TextFromTrack account: verify the address, then create a token with the Lyrics scope (250 lookups a day; new accounts need companion v0.8.2 or later). |
 
 Every variable: [development guide](https://github.com/r45635/roon.app.textfromtrack.com/blob/main/docs/DEVELOPMENT.md#environment-variables).
 

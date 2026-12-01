@@ -8,7 +8,7 @@
 #   To save lyrics into your files, also mount your music folder (below).
 #   TFT_TOKEN (a TextFromTrack token) also asks TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB
 #   database, after your mirrors and before lrclib.net; AI lyrics are coming soon.
-#   TextFromTrack is in private beta: new accounts cannot get a token yet.
+#   Free account at https://app.textfromtrack.com: verify the address, then a token with the Lyrics scope.
 #
 # Only here to give lyrics to a screen that talks to Roon itself (a TFT Panel in direct
 # mode)? Set ROON_ENABLED=false below: this becomes a lyrics server and nothing else —
@@ -53,7 +53,7 @@ services:
 
       # TextFromTrack token: also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database)
       # after your mirrors and before lrclib.net; AI lyrics are coming soon.
-      # TextFromTrack is in private beta: new accounts cannot get a token yet. Without one, leave it empty.
+      # Free account, then a token with the Lyrics scope (250 lookups a day). Without one, leave it empty.
       TFT_TOKEN: ""
 
       # Path(s) to your music inside the container — must match the volume above.

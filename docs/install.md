@@ -106,7 +106,7 @@ The app starts silently in the tray. Here's how to complete the setup:
 1. **Click "Open UI" in the tray menu** — Click the tray icon → **Open UI**. Your default browser opens to `http://localhost:3888`.
 2. **Authorize with Roon** — In the **Roon** section of the app, you'll see a "Waiting for authorization" status. On your Roon Core, go to *Settings → Extensions* and enable **TextFromTrack Roon Companion**.
 3. **(Optional) Add your music folder** — In *Settings → **Library Settings***, add the folder(s) where your music files live on this machine, then click **Save & Rescan**. Without one you still get live synced lyrics.
-4. **(Optional) Add a TextFromTrack API key** — In *Settings → **TextFromTrack API Key***, paste your API token. It gives the companion TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, asked after your own mirrors and before lrclib.net; AI transcription for tracks with no lyrics is coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet.
+4. **(Optional) Add a TextFromTrack API key** — In *Settings → **TextFromTrack API Key***, paste your API token. It gives the companion TFT-LYRICS-API, TextFromTrack's copy of the LRCLIB database, asked after your own mirrors and before lrclib.net; AI transcription for tracks with no lyrics is coming soon. Anyone can open a free TextFromTrack account: verify the address, then create a token with the Lyrics scope (250 lookups a day; new accounts need companion v0.8.2 or later).
 
 > ✅ **Start at Login** is on for a fresh install (since v0.7.1) and lives in the tray menu. Leave it
 > on if a screen takes its lyrics from this app: quitting the app, or a laptop that sleeps, silences
@@ -137,7 +137,7 @@ Or download it directly from the [GitHub repository](https://github.com/r45635/r
 **2. (Optional) Set your music folder and token**
 
 The file works as is. In `docker-compose.yml` you can also:
-- Set `TFT_TOKEN`: with it, the companion also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net); AI lyrics are coming soon. TextFromTrack is in private beta: new accounts cannot get a token yet. Without one, leave it empty.
+- Set `TFT_TOKEN`: with it, the companion also asks TFT-LYRICS-API (TextFromTrack's copy of the LRCLIB database, after your mirrors and before lrclib.net); AI lyrics are coming soon. Anyone can open a free TextFromTrack account: verify the address, then create a token with the Lyrics scope (250 lookups a day; new accounts need companion v0.8.2 or later). Without one, leave it empty.
 - Mount your music: uncomment `- /path/to/your/music:/music:rw` (left side = the folder on the host) **and** `MUSIC_ROOTS: /music`. `:ro` reads your lyrics but cannot save new ones.
 
 **3. Start**
