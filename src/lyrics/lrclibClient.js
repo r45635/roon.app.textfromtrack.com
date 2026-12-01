@@ -217,7 +217,10 @@ async function lrclibGet(urlPath) {
     let result;
     try {
       result = await _getOnce(base, urlPath);
-      if (last && _isBusy(result)) {
+      // TFT-LYRICS-API's 429 is its daily limit, not a passing overload: asking again at once only
+      // spends another request (it is last when the user's list has no lrclib.net).
+      const dailyLimit = tftLyricsServers.isManaged(base) && result.status === 429;
+      if (last && _isBusy(result) && !dailyLimit) {
         const hinted = Number.isFinite(result.retryAfterS) ? result.retryAfterS * 1000 : BUSY_RETRY.defaultWaitMs;
         await new Promise(r => setTimeout(r, Math.min(Math.max(hinted, 250), BUSY_RETRY.maxWaitMs)));
         result = await _getOnce(base, urlPath);

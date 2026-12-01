@@ -301,6 +301,15 @@ describe('auth "bearer": the user\'s own token, to that server only', () => {
     answers[TFT_HOST] = [synced(9)];
     assert.equal((await client.lrclibGet('/api/get/9')).body.id, 9, '"Retry" asks it again');
   });
+
+  test('daily limit (429) when TFT-LYRICS-API is last: asked once, not retried', async () => {
+    config.lrclibUrls = [MIRROR]; // no lrclib.net: TFT-LYRICS-API goes last
+    assert.deepEqual(client.getServers().urls, [MIRROR, TFT_PUBLIC]);
+    answers['192.168.2.57:3300'] = [notFound];
+    answers[TFT_HOST] = [{ status: 429, raw: 'daily limit reached', headers: { 'retry-after': '3600' } }];
+    await assert.rejects(client.lrclibGet('/api/get/7'));
+    assert.deepEqual(calls, ['http 192.168.2.57:3300', `https ${TFT_HOST}`]);
+  });
 });
 
 describe('POST /api/tft/config', () => {
