@@ -510,6 +510,11 @@ Defined in [src/utils/normalize.js](../src/utils/normalize.js).
 - Its URL carries an access key: kept in memory only, never in settings, logs, error messages or the UI (Settings → Lyrics Sources shows `lyrics.textfromtrack.com/…`). `serverLabel()` now shows the host only for any server with a path
 - Refreshed daily; a wrong-key answer (plain-text 404) asks the platform again at most once per 10 minutes; saving or clearing the token in Settings drops the list at once and asks again
 
+### v0.8.2 ✓ — new TextFromTrack accounts get TFT-LYRICS-API with their own token
+- When the platform hands TFT-LYRICS-API out with `auth: "bearer"` (accounts from platform 1.10 on), the companion sends the user's TFT token as `Authorization: Bearer` to that server only, never to a mirror or lrclib.net (`authHeaderFor` in `src/lyrics/tftLyricsServers.js`); older accounts keep their keyed URL
+- Its daily limit (250 lookups, `429` until 00:00 UTC) skips it until `Retry-After` (Retry asks again), and is not retried at once when it is the last server; a `401` asks the platform again
+- Docs: TextFromTrack sign-ups are open (free account, token with the Lyrics scope)
+
 ### v0.8.1 ✓ — a restart leaves no stale announcement on the LAN
 - Stopping the companion (`docker stop`, quitting the app) withdraws its mDNS announcement (`unpublishAll`, TTL 0) before exiting, so other hosts drop it at once instead of listing the old record (an old `version`) until it expires (`withdrawAdvert` in `src/utils/mdnsAdvert.js`, 1 s cap)
 - Docs checked against the code: macOS 13+ (Electron 44), Node.js 22, the real Linux package and command, the Windows portable `.exe`, the settings' real names, the desktop port (`PORT` in the app's environment, not `.env`), the music volume `:rw` with `MUSIC_ROOTS`, `ACCESS_TOKEN`/`ALLOWED_HOSTS` behind a proxy, and what a TextFromTrack token sends out (TFT-LYRICS-API) everywhere privacy is described
